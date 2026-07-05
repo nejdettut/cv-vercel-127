@@ -5,9 +5,22 @@ Veritabanı Modülü — SQLite bağlantısı ve CRUD işlemleri
 import sqlite3
 import json
 from datetime import datetime
+import os
+import shutil
 from pathlib import Path
 
-DB_PATH = Path("cv_analiz.db")
+# Vercel sunucusuz (serverless) ortamında sadece /tmp dizinine yazılabilir.
+if os.getenv("VERCEL") or os.getenv("VERCEL_ENV"):
+    DB_PATH = Path("/tmp/cv_analiz.db")
+    # Eğer /tmp altında DB yoksa ve proje kök dizininde hazır bir veritabanı varsa kopyala
+    template_db = Path("cv_analiz.db")
+    if template_db.exists() and not DB_PATH.exists():
+        try:
+            shutil.copy(template_db, DB_PATH)
+        except Exception:
+            pass
+else:
+    DB_PATH = Path("cv_analiz.db")
 
 
 def init_db():
@@ -119,3 +132,21 @@ def get_statistics() -> dict:
         "alan_dagilimi": alan_dagilimi,
         "model_dagilimi": model_dagilimi,
     }
+
+
+def get_analysis_by_id(analysis_id: int) -> dict | None:
+    """Belirtilen id'li analiz kaydını döner."""
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM analizler WHERE id = ?", (analysis_id,))
+    row = cursor.fetchone()
+    conn.close()
+    if row:
+        row_dict = dict(row)
+        try:
+            row_dict["analiz_sonucu"] = json.loads(row_dict["analiz_sonucu"])
+        except (json.JSONDecodeError, TypeError):
+            row_dict["analiz_sonucu"] = {}
+        return row_dict
+    return None

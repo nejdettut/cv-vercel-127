@@ -28,8 +28,7 @@ st.set_page_config(
     },
 )
 
-# ─── Logo ─────────────────────────────────────────────────────────────────────
-st.logo("logo.png")
+# ─── Logo (Sidebar'da gösterilecek) ──────────────────────────────────────────
 
 # ─── CSS ──────────────────────────────────────────────────────────────────────
 
@@ -239,6 +238,23 @@ html, body, [class*="css"] {
 [data-testid="stSidebar"] .stTextInput label,
 [data-testid="stSidebar"] p {
     color: #a7f3d0 !important;
+}
+
+/* ── Inputs (Input & Textarea Fix) ── */
+.stTextInput input, 
+.stTextArea textarea, 
+.stSelectbox div[data-baseweb="select"] {
+    background-color: rgba(6, 78, 59, 0.4) !important;
+    color: #f8fafc !important;
+    border: 1px solid rgba(52, 211, 153, 0.3) !important;
+    border-radius: 8px !important;
+}
+
+.stTextInput input:focus, 
+.stTextArea textarea:focus, 
+.stSelectbox div[data-baseweb="select"]:focus {
+    border-color: #10b981 !important;
+    box-shadow: 0 0 0 1px #10b981 !important;
 }
 
 /* ── Buttons ── */
@@ -493,9 +509,19 @@ def render_analysis_results(analiz: dict, isim: str, meslek_alani: str, ai_model
 
 def render_sidebar():
     with st.sidebar:
+        # Logoyu göster
+        import os
+        if os.path.exists("logo.png"):
+            st.image("logo.png", use_container_width=True)
+        else:
+            st.markdown("""
+            <div style="text-align:center; padding:1.5rem 0 1rem 0;">
+                <div style="font-size:3rem; margin-bottom:0.5rem;">🎯</div>
+            </div>
+            """, unsafe_allow_html=True)
+            
         st.markdown("""
-        <div style="text-align:center; padding:1.5rem 0 1rem 0;">
-            <div style="font-size:3rem; margin-bottom:0.5rem;">🎯</div>
+        <div style="text-align:center; padding:0 0 1rem 0;">
             <div style="font-size:1.2rem; font-weight:700; color:#e2e8f0;">AI CV Analiz</div>
             <div style="font-size:0.8rem; color:#64748b; margin-top:0.2rem;">Kariyer Danışmanı</div>
         </div>

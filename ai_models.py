@@ -6,7 +6,11 @@ import json
 import re
 import os
 from dotenv import load_dotenv
-import streamlit as st
+# Streamlit'i opsiyonel hale getirelim
+try:
+    import streamlit as st
+except ImportError:
+    st = None
 
 load_dotenv()
 
@@ -77,14 +81,18 @@ def analyze_with_gemini(cv_metni: str, meslek_alani: str, model_name: str = "gem
     except ImportError:
         raise ImportError("google-genai paketi yüklü değil. 'pip install google-genai' komutunu çalıştırın.")
 
-    # GitHub ve Streamlit Cloud güvenliği için anahtarı secrets'tan al
-    try:
-        api_key = st.secrets["GEMINI_API_KEY"]
-    except Exception:
-        api_key = os.getenv("GEMINI_API_KEY", "")
+    # API anahtarını önce ortam değişkenlerinden (Vercel/.env) alalım
+    api_key = os.getenv("GEMINI_API_KEY", "")
+    
+    # Eğer ortam değişkenlerinde yoksa ve Streamlit çalışıyorsa secrets'a bakalım
+    if not api_key and st is not None:
+        try:
+            api_key = st.secrets.get("GEMINI_API_KEY", "")
+        except Exception:
+            pass
 
     if not api_key or api_key == "your_gemini_api_key_here":
-        raise ValueError("Geçerli bir GEMINI_API_KEY bulunamadı. Lütfen Streamlit Secrets veya .env dosyanızı kontrol edin.")
+        raise ValueError("Geçerli bir GEMINI_API_KEY bulunamadı. Lütfen .env dosyanızı veya ortam değişkenlerinizi kontrol edin.")
 
     client = genai.Client(api_key=api_key)
 
@@ -117,14 +125,18 @@ def analyze_with_groq(cv_metni: str, meslek_alani: str, model_name: str = "opena
     except ImportError:
         raise ImportError("groq paketi yüklü değil. 'pip install groq' komutunu çalıştırın.")
 
-    # GitHub ve Streamlit Cloud güvenliği için anahtarı secrets'tan al
-    try:
-        api_key = st.secrets["GROQ_API_KEY"]
-    except Exception:
-        api_key = os.getenv("GROQ_API_KEY", "")
+    # API anahtarını önce ortam değişkenlerinden (Vercel/.env) alalım
+    api_key = os.getenv("GROQ_API_KEY", "")
+    
+    # Eğer ortam değişkenlerinde yoksa ve Streamlit çalışıyorsa secrets'a bakalım
+    if not api_key and st is not None:
+        try:
+            api_key = st.secrets.get("GROQ_API_KEY", "")
+        except Exception:
+            pass
 
     if not api_key or api_key == "your_groq_api_key_here":
-        raise ValueError("Geçerli bir GROQ_API_KEY bulunamadı. Lütfen Streamlit Secrets veya .env dosyanızı kontrol edin.")
+        raise ValueError("Geçerli bir GROQ_API_KEY bulunamadı. Lütfen .env dosyanızı veya ortam değişkenlerinizi kontrol edin.")
 
     client = Groq(api_key=api_key)
 
